@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>计量实验步骤设计器</title>
+  <link rel="stylesheet" href="./econometrics-experiment-designer.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="workspace">
+      <aside class="input-panel" aria-label="输入区">
+        <div class="brand-block">
+          <p class="eyebrow">Econometrics Workflow Builder</p>
+          <h1>计量实验步骤设计器</h1>
+          <p>根据研究问题、样本结构和变量信息，自动生成论文写作中的假设、模型、识别步骤与稳健性检验清单。</p>
+        </div>
+
+        <form id="designForm" class="form-stack">
+          <label>
+            <span>研究问题</span>
+            <textarea id="question" rows="4" placeholder="例如：数字金融是否提高了家庭创业概率？这种影响是否通过缓解信贷约束实现？"></textarea>
+          </label>
+
+          <label>
+            <span>核心解释变量 / 政策冲击</span>
+            <input id="treatment" type="text" placeholder="例如：数字金融指数、最低工资政策、平台补贴强度">
+          </label>
+
+          <label>
+            <span>被解释变量</span>
+            <input id="outcome" type="text" placeholder="例如：创业概率、企业创新产出、居民消费">
+          </label>
+
+          <div class="two-col">
+            <label>
+              <span>样本类型</span>
+              <select id="sampleType">
+                <option value="panel">面板数据</option>
+                <option value="cross">截面数据</option>
+                <option value="timeseries">时间序列</option>
+                <option value="experiment">实验 / 随机试验</option>
+                <option value="repeated">重复截面</option>
+              </select>
+            </label>
+
+            <label>
+              <span>因变量形式</span>
+              <select id="outcomeType">
+                <option value="continuous">连续变量</option>
+                <option value="binary">二元变量</option>
+                <option value="count">计数变量</option>
+                <option value="ordered">有序分类</option>
+                <option value="share">比例 / 份额</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="two-col">
+            <label>
+              <span>研究场景</span>
+              <select id="designType">
+                <option value="observational">观察性研究</option>
+                <option value="policy">政策评估</option>
+                <option value="mechanism">机制检验</option>
+                <option value="heterogeneity">异质性分析</option>
+                <option value="prediction">预测 / 解释并重</option>
+              </select>
+            </label>
+
+            <label>
+              <span>识别基础</span>
+              <select id="identification">
+                <option value="unknown">尚不确定</option>
+                <option value="did">处理组-对照组 + 政策前后</option>
+                <option value="iv">可用工具变量</option>
+                <option value="rdd">存在明确阈值</option>
+                <option value="psm">可观测特征较完整</option>
+                <option value="random">随机分配</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="two-col">
+            <label>
+              <span>核心计量问题</span>
+              <select id="econometricIssue">
+                <option value="unclear">尚不确定</option>
+                <option value="endogeneity">内生性 / 反向因果</option>
+                <option value="selection">样本选择偏误</option>
+                <option value="censored">截断 / 受限因变量</option>
+                <option value="panel-choice">面板模型选择</option>
+                <option value="clustered">组内相关 / 聚类样本</option>
+                <option value="power">实验功效 / 样本量</option>
+              </select>
+            </label>
+
+            <label>
+              <span>估计目标</span>
+              <select id="estimand">
+                <option value="ate">平均处理效应 ATE</option>
+                <option value="att">处理组平均处理效应 ATT</option>
+                <option value="late">局部平均处理效应 LATE</option>
+                <option value="association">条件相关关系</option>
+                <option value="prediction">预测准确性</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            <span>样本描述</span>
+            <textarea id="sample" rows="3" placeholder="例如：2011-2021 年省级面板数据；或 CFPS 家庭微观数据，约 3 万户。"></textarea>
+          </label>
+
+          <label>
+            <span>控制变量 / 固定效应 / 已知限制</span>
+            <textarea id="controls" rows="3" placeholder="例如：个体特征、地区经济水平、年份固定效应、行业固定效应；可能存在内生性。"></textarea>
+          </label>
+
+          <div class="button-row">
+            <button type="submit" class="primary-btn">生成设计</button>
+            <button type="button" id="resetBtn" class="ghost-btn">清空</button>
+          </div>
+        </form>
+      </aside>
+
+      <section class="result-panel" aria-live="polite">
+        <div class="result-toolbar">
+          <div>
+            <p class="eyebrow">Generated Plan</p>
+            <h2>计量实验方案</h2>
+          </div>
+          <div class="tool-actions">
+            <button type="button" id="copyBtn" class="icon-btn" title="复制结果" aria-label="复制结果">⧉</button>
+            <button type="button" id="downloadBtn" class="icon-btn" title="下载 Markdown" aria-label="下载 Markdown">⇩</button>
+          </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <h3>输入研究设定后生成方案</h3>
+          <p>输出会包括：可检验假设、优先模型、备选模型、操作步骤、稳健性检验、论文写作结构和风险提示。</p>
+        </div>
+
+        <article id="result" class="result-content hidden"></article>
+      </section>
+    </section>
+  </main>
+
+  <script src="./econometrics-experiment-designer.js"></script>
+</body>
+</html>
